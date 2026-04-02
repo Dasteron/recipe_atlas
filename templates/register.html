@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="register-wrap">
+    <h2>Register Form</h2>
+    <form action="" method="post">
+        {{ form.hidden_tag() }}
+        <p>{{ form.email.label }}<br>{{ form.email(class="form-input") }}</p>
+        <p>{{ form.password.label }}<br>{{ form.password(class="form-input") }}</p>
+        <p>{{ form.password_again.label }}<br>{{ form.password_again(class="form-input") }}</p>
+        <p>{{ form.surname.label }}<br>{{ form.surname(class="form-input") }}</p>
+        <p>{{ form.name.label }}<br>{{ form.name(class="form-input") }}</p>
+        <p>{{ form.age.label }}<br>{{ form.age(class="form-input") }}</p>
+        <p>{{ form.position.label }}<br>{{ form.position(class="form-input") }}</p>
+        <p>{{ form.speciality.label }}<br>{{ form.speciality(class="form-input") }}</p>
+        <p>{{ form.address.label }}<br>{{ form.address(class="form-input") }}</p>
+        <p>{{ form.submit(class="submit-btn") }}</p>
+        {% if message %}<div class="error-text">{{ message }}</div>{% endif %}
+    </form>
+</section>
+{% endblock %}
