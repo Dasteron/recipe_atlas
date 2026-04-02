@@ -1,0 +1,25 @@
+h4 {
+    color: #adb5bd;
+    padding-left: 20px;
+}
+
+.work-table {
+    border: 0;
+}
+
+.work-row {
+    background-color: #d3d3e6;
+}
+
+.status-cell {
+    width: 160px;
+    text-align: center;
+}
+
+.status-cell.finished {
+    background-color: #d8f0d2;
+}
+
+.status-cell.not-finished {
+    background-color: #ecd9ec;
+}
