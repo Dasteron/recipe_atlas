@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}Рецепты{% endblock %}
+
+{% block content %}
+<section class="panel hero fade-in">
+    <h1>Книга рецептов для повседневной еды и вау-ужинов</h1>
+    <p>Ищи идеи по ингредиентам, времени готовки и описанию. Добавляй свои блюда, отмечай избранное и собирай личную базу рецептов.</p>
+    <div class="hero-actions">
+        {% if current_user.is_authenticated %}
+            <a class="btn btn-brand" href="{{ url_for('recipe_new') }}">Добавить новый рецепт</a>
+            <a class="btn btn-soft" href="{{ url_for('profile') }}">Открыть профиль</a>
+        {% else %}
+            <a class="btn btn-brand" href="{{ url_for('register') }}">Начать с регистрации</a>
+            <a class="btn btn-soft" href="{{ url_for('login') }}">У меня уже есть аккаунт</a>
+        {% endif %}
+    </div>
+</section>
+
+<form class="panel search-wrap fade-in" method="get">
+    <div class="row g-2 align-items-center">
+        <div class="col-lg-4">
+            <input class="form-control search-input" type="text" name="q" value="{{ q }}" placeholder="Поиск по названию, ингредиентам, описанию">
+        </div>
+        <div class="col-sm-6 col-lg-2">
+            <input class="form-control" type="number" min="1" name="min_time" value="{{ min_time }}" placeholder="От, мин">
+        </div>
+        <div class="col-sm-6 col-lg-2">
+            <input class="form-control" type="number" min="1" name="max_time" value="{{ max_time }}" placeholder="До, мин">
+        </div>
+        <div class="col-sm-6 col-lg-2">
+            <select class="form-select" name="min_rating">
+                <option value="">Рейтинг любой</option>
+                <option value="3" {% if min_rating == '3' %}selected{% endif %}>От 3.0</option>
+                <option value="4" {% if min_rating == '4' %}selected{% endif %}>От 4.0</option>
+                <option value="4.5" {% if min_rating == '4.5' %}selected{% endif %}>От 4.5</option>
+            </select>
+        </div>
+        <div class="col-sm-6 col-lg-2">
+            <select class="form-select" name="sort">
+                <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Сначала новые</option>
+                <option value="rating" {% if sort == 'rating' %}selected{% endif %}>По рейтингу</option>
+                <option value="time_asc" {% if sort == 'time_asc' %}selected{% endif %}>Сначала быстрые</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-3 mt-2">
+        <label class="form-check-label d-flex align-items-center gap-2">
+            <input class="form-check-input" type="checkbox" name="has_photo" value="1" {% if has_photo %}checked{% endif %}>
+            Только с фото
+        </label>
+        {% if current_user.is_authenticated %}
+            <label class="form-check-label d-flex align-items-center gap-2">
+                <input class="form-check-input" type="checkbox" name="only_mine" value="1" {% if only_mine %}checked{% endif %}>
+                Только мои
+            </label>
+        {% endif %}
+        <button class="btn btn-outline-accent btn-sm ms-auto" type="submit">Применить фильтры</button>
+    </div>
+</form>
+
+{% if recipes %}
+    <section class="recipe-grid stagger">
+        {% for recipe in recipes %}
+            <article class="recipe-card">
+                {% if recipe.photo_filename %}
+                    <img src="{{ url_for('static', filename='uploads/' ~ recipe.photo_filename) }}" class="recipe-media" alt="{{ recipe.title }}">
+                {% else %}
+                    <div class="recipe-media recipe-media-empty">Фото не загружено</div>
+                {% endif %}
+
+                <div class="recipe-body">
+                    <div class="recipe-tags">
+                        {% if current_user.is_authenticated and recipe.id in favorite_recipe_ids %}
+                            <span class="meta-pill favorite">❤ В избранном</span>
+                        {% endif %}
+                        {% if current_user.is_authenticated and recipe.user_id == current_user.id %}
+                            <span class="meta-pill mine">Мой рецепт</span>
+                        {% endif %}
+                    </div>
+                    <h3 class="recipe-title">{{ recipe.title }}</h3>
+                    <p class="recipe-author">Автор: {{ recipe.author.name }}</p>
+                    <p class="recipe-desc">{{ recipe.description[:120] }}{% if recipe.description|length > 120 %}...{% endif %}</p>
+                    <div class="recipe-meta">
+                        <span class="meta-pill">⏱ {{ cook_time_text(recipe) }}</span>
+                        <span class="meta-pill star">⭐ {{ recipe.average_rating }} ({{ recipe.ratings_count }})</span>
+                    </div>
+                    <p class="recipe-open mb-0">Открыть рецепт →</p>
+                </div>
+                <a class="card-cover-link" href="{{ url_for('recipe_detail', recipe_id=recipe.id) }}" aria-label="Открыть рецепт {{ recipe.title }}"></a>
+            </article>
+        {% endfor %}
+    </section>
+{% else %}
+    <section class="panel empty-state fade-in">
+        <h2 class="h5 mb-2">Пока пусто</h2>
+        <p class="mb-3">По выбранным фильтрам ничего не найдено. Попробуй ослабить условия.</p>
+        {% if current_user.is_authenticated %}
+            <a class="btn btn-brand" href="{{ url_for('recipe_new') }}">Добавить рецепт</a>
+        {% endif %}
+    </section>
+{% endif %}
+{% endblock %}

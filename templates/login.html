@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Вход{% endblock %}
+
+{% block content %}
+<section class="auth-layout fade-in">
+    <div class="panel auth-card">
+        <div class="auth-head">
+            <h1>С возвращением</h1>
+            <p>Войди, чтобы добавлять рецепты, оценивать блюда и хранить свой кулинарный архив.</p>
+        </div>
+
+        <form method="post" novalidate>
+            {{ form.hidden_tag() }}
+            <div class="mb-3">
+                {{ form.email.label(class="form-label") }}
+                {{ form.email(class="form-control", type="email", placeholder="you@example.com") }}
+                {% for error in form.email.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+            </div>
+            <div class="mb-3">
+                {{ form.password.label(class="form-label") }}
+                {{ form.password(class="form-control", type="password", placeholder="Минимум 6 символов") }}
+                {% for error in form.password.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+            </div>
+            <div class="d-grid">{{ form.submit(class="btn btn-brand") }}</div>
+            <div class="form-note mt-3">Нет аккаунта? <a href="{{ url_for('register') }}">Создай его за минуту</a>.</div>
+        </form>
+    </div>
+</section>
+{% endblock %}

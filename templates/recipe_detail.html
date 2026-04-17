@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}{{ recipe.title }}{% endblock %}
+
+{% block content %}
+<section class="recipe-layout fade-in">
+    <div>
+        {% if recipe.photo_filename %}
+            <img src="{{ url_for('static', filename='uploads/' ~ recipe.photo_filename) }}" alt="{{ recipe.title }}" class="detail-photo">
+        {% else %}
+            <div class="detail-photo-placeholder">Фото не загружено</div>
+        {% endif %}
+
+        <div class="panel detail-side mt-3">
+            <h2 class="h6 mb-3">Кратко о рецепте</h2>
+            <div class="detail-kv">
+                <div>Время</div>
+                <div>{{ cook_time_text(recipe) }}</div>
+                <div>Автор</div>
+                <div>{{ recipe.author.name }}</div>
+                <div>Опубликован</div>
+                <div>{{ recipe.created_at.strftime('%d.%m.%Y') }}</div>
+                <div>Рейтинг</div>
+                <div>⭐ {{ recipe.average_rating }} ({{ recipe.ratings_count }})</div>
+            </div>
+
+            {% if current_user.is_authenticated %}
+                <form class="mt-3" method="post" action="{{ url_for('recipe_favorite_toggle', recipe_id=recipe.id) }}">
+                    <input type="hidden" name="next" value="{{ request.path }}">
+                    {% if is_favorite %}
+                        <button class="btn btn-soft btn-sm w-100" type="submit">Убрать из избранного</button>
+                    {% else %}
+                        <button class="btn btn-brand btn-sm w-100" type="submit">Добавить в избранное</button>
+                    {% endif %}
+                </form>
+            {% else %}
+                <a class="btn btn-soft btn-sm w-100 mt-3" href="{{ url_for('login') }}">Войти, чтобы добавить в избранное</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="panel detail-panel">
+        <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-2">
+            <div>
+                <h1 class="h3 mb-1">{{ recipe.title }}</h1>
+                <p class="recipe-author mb-1">Автор: {{ recipe.author.name }}</p>
+                <span class="meta-pill">⏱ {{ cook_time_text(recipe) }}</span>
+            </div>
+            <a class="btn btn-soft btn-sm" href="{{ url_for('index') }}">Назад</a>
+        </div>
+
+        <div class="section-block">
+            <h2 class="section-title">Описание</h2>
+            <p class="mb-0">{{ recipe.description }}</p>
+        </div>
+
+        <div class="section-block">
+            <h2 class="section-title">Ингредиенты</h2>
+            {% if ingredients_list %}
+                <ul class="ingredients-list mb-0">
+                    {% for item in ingredients_list[:8] %}
+                        <li>{{ item }}</li>
+                    {% endfor %}
+                </ul>
+                {% if ingredients_list|length > 8 %}
+                    <details class="ingredients-more mt-2">
+                        <summary>Показать ещё {{ ingredients_list|length - 8 }}</summary>
+                        <ul class="ingredients-list mt-2 mb-0">
+                            {% for item in ingredients_list[8:] %}
+                                <li>{{ item }}</li>
+                            {% endfor %}
+                        </ul>
+                    </details>
+                {% endif %}
+            {% else %}
+                <p class="mb-0">{{ recipe.ingredients }}</p>
+            {% endif %}
+        </div>
+
+        <div class="section-block">
+            <h2 class="section-title">Рейтинг</h2>
+            <p class="mb-2">⭐ {{ recipe.average_rating }} (оценок: {{ recipe.ratings_count }})</p>
+            {% if current_user.is_authenticated %}
+                <form class="rating-row" method="post" action="{{ url_for('recipe_rate', recipe_id=recipe.id) }}">
+                    <select class="form-select" style="width: 92px;" name="value">
+                        {% for n in range(1, 6) %}
+                            <option value="{{ n }}" {% if user_rating and user_rating.value == n %}selected{% endif %}>{{ n }}</option>
+                        {% endfor %}
+                    </select>
+                    <button class="btn btn-outline-accent btn-sm" type="submit">Сохранить оценку</button>
+                </form>
+            {% endif %}
+        </div>
+
+        {% if current_user.is_authenticated and (current_user.id == recipe.user_id or current_user.is_admin) %}
+            <div class="d-flex gap-2 flex-wrap">
+                <a class="btn btn-warning-soft btn-sm" href="{{ url_for('recipe_edit', recipe_id=recipe.id) }}">Редактировать</a>
+                <form method="post" action="{{ url_for('recipe_delete', recipe_id=recipe.id) }}" onsubmit="return confirm('Удалить рецепт?')">
+                    <button class="btn btn-danger-soft btn-sm" type="submit">Удалить</button>
+                </form>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

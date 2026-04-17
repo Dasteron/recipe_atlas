@@ -1,3 +1,8 @@
-.idea/
 __pycache__/
 *.pyc
+.env
+.DS_Store
+.idea/
+db/*.db
+static/uploads/*
+!static/uploads/.gitkeep

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Пользователи{% endblock %}
+
+{% block content %}
+<section class="panel p-3 fade-in">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <h1 class="h4 mb-0">Пользователи</h1>
+        <a class="btn btn-soft btn-sm" href="{{ url_for('admin_dashboard') }}">Назад в админку</a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle admin-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Имя</th>
+                    <th>Email</th>
+                    <th>Статус</th>
+                    <th>Рецептов</th>
+                    <th>Действие</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                    <tr>
+                        <td>{{ user.id }}</td>
+                        <td>{{ user.name }}</td>
+                        <td>{{ user.email }}</td>
+                        <td>
+                            {% if user.is_admin %}
+                                <span class="badge text-bg-warning">admin</span>
+                            {% else %}
+                                <span class="badge text-bg-secondary">user</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ user.recipes|length }}</td>
+                        <td>
+                            <form method="post" action="{{ url_for('admin_toggle_admin', user_id=user.id) }}">
+                                <button class="btn btn-soft btn-sm" type="submit">
+                                    {% if user.is_admin %}Снять админку{% else %}Сделать админом{% endif %}
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

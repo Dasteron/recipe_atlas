@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<section class="panel form-panel fade-in">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h1 class="h3 mb-0">{{ page_title }}</h1>
+        <a class="btn btn-soft btn-sm" href="{{ url_for('index') }}">Назад к ленте</a>
+    </div>
+
+    <div class="form-shell">
+        <form method="post" enctype="multipart/form-data" novalidate>
+            {{ form.hidden_tag() }}
+            <div class="mb-3">
+                {{ form.title.label(class="form-label") }}
+                {{ form.title(class="form-control", placeholder="Например: Лазанья с грибами") }}
+                {% for error in form.title.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+            </div>
+            <div class="mb-3">
+                {{ form.description.label(class="form-label") }}
+                {{ form.description(class="form-control", rows="5", id="description", placeholder="Коротко опиши вкус, текстуру и идею блюда") }}
+                {% for error in form.description.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+            </div>
+            <div class="mb-3">
+                {{ form.ingredients.label(class="form-label") }}
+                {{ form.ingredients(class="form-control", rows="4", id="ingredients", placeholder="Список ингредиентов через запятую или с новой строки") }}
+                {% for error in form.ingredients.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+            </div>
+            <div class="mb-3">
+                {{ form.cook_time.label(class="form-label") }}
+                {{ form.cook_time(class="form-control", placeholder="Например: 35 или 30-40") }}
+                <div class="form-note mt-1">Можно указывать точное время или диапазон.</div>
+                {% for error in form.cook_time.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="photo">Фото блюда</label>
+                <input class="form-control" id="photo" type="file" name="photo" accept="image/*">
+                <div class="form-note mt-2">Поддерживаются форматы: JPG, PNG, GIF, WEBP.</div>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                {{ form.submit(class="btn btn-brand", value=submit_label) }}
+                <button type="button" id="spellcheck-btn" class="btn btn-outline-accent">Проверить орфографию</button>
+            </div>
+        </form>
+
+        <aside class="form-aside">
+            <h2 class="h5">Подсказки</h2>
+            <p class="form-note mb-2">Разбей ингредиенты по строкам, чтобы на странице рецепта они красиво отображались списком.</p>
+
+            {% if recipe and recipe.photo_filename %}
+                <img class="preview-photo mb-2" src="{{ url_for('static', filename='uploads/' ~ recipe.photo_filename) }}" alt="{{ recipe.title }}">
+                <div class="form-note">Текущее фото рецепта.</div>
+            {% endif %}
+
+            <div id="spellcheck-box" class="spell-box" style="display:none;">
+                <h3 class="h6">Проверка орфографии</h3>
+                <div id="spellcheck-result" class="small"></div>
+            </div>
+        </aside>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const spellBtn = document.getElementById('spellcheck-btn');
+const box = document.getElementById('spellcheck-box');
+const result = document.getElementById('spellcheck-result');
+
+if (spellBtn) {
+    spellBtn.addEventListener('click', async () => {
+        const description = document.getElementById('description').value || '';
+        const ingredients = document.getElementById('ingredients').value || '';
+        box.style.display = 'block';
+        result.textContent = 'Проверяем...';
+
+        try {
+            const response = await fetch('{{ url_for("spellcheck") }}', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({text: description + '\n' + ingredients})
+            });
+            const data = await response.json();
+            if (!data.ok) {
+                result.textContent = data.message || 'Не удалось выполнить проверку.';
+                return;
+            }
+            if (!data.errors.length) {
+                result.textContent = 'Ошибок не найдено.';
+                return;
+            }
+            const items = data.errors.map(e => {
+                const s = e.suggestions && e.suggestions.length ? e.suggestions.join(', ') : 'нет подсказок';
+                return `<li><b>${e.word}</b> → ${s}</li>`;
+            });
+            result.innerHTML = `<ul class="mb-0">${items.join('')}</ul>`;
+        } catch (e) {
+            result.textContent = 'Ошибка сети при обращении к сервису.';
+        }
+    });
+}
+</script>
+{% endblock %}

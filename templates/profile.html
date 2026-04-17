@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Мой профиль{% endblock %}
+
+{% block content %}
+<section class="panel profile-head fade-in">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+            <h1 class="h3 mb-1">Профиль: {{ user.name }}</h1>
+            <p class="mb-0 text-secondary">Email: {{ user.email }} · Рецептов опубликовано: {{ recipes|length }}</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a class="btn btn-soft btn-sm" href="{{ url_for('favorites') }}">Избранное</a>
+            <a class="btn btn-brand btn-sm" href="{{ url_for('recipe_new') }}">Добавить рецепт</a>
+        </div>
+    </div>
+</section>
+
+{% if recipes %}
+    <section class="recipe-grid stagger mt-3">
+        {% for recipe in recipes %}
+            <article class="recipe-card">
+                {% if recipe.photo_filename %}
+                    <img src="{{ url_for('static', filename='uploads/' ~ recipe.photo_filename) }}" class="recipe-media" alt="{{ recipe.title }}">
+                {% else %}
+                    <div class="recipe-media recipe-media-empty">Фото не загружено</div>
+                {% endif %}
+
+                <div class="recipe-body">
+                    <div class="recipe-tags">
+                        {% if recipe.id in favorite_recipe_ids %}
+                            <span class="meta-pill favorite">❤ В избранном</span>
+                        {% endif %}
+                    </div>
+                    <h3 class="recipe-title">{{ recipe.title }}</h3>
+                    <p class="recipe-author">Опубликовано: {{ recipe.created_at.strftime('%d.%m.%Y') }}</p>
+                    <p class="recipe-desc">{{ recipe.description[:120] }}{% if recipe.description|length > 120 %}...{% endif %}</p>
+                    <div class="recipe-meta">
+                        <span class="meta-pill">⏱ {{ cook_time_text(recipe) }}</span>
+                        <span class="meta-pill star">⭐ {{ recipe.average_rating }} ({{ recipe.ratings_count }})</span>
+                    </div>
+                    <p class="recipe-open mb-0">Открыть рецепт →</p>
+                </div>
+                <a class="card-cover-link" href="{{ url_for('recipe_detail', recipe_id=recipe.id) }}" aria-label="Открыть рецепт {{ recipe.title }}"></a>
+            </article>
+        {% endfor %}
+    </section>
+{% else %}
+    <section class="panel empty-state fade-in mt-3">
+        <h2 class="h5 mb-2">Рецептов пока нет</h2>
+        <p class="mb-3">Добавь первый рецепт, чтобы он появился в профиле.</p>
+        <a class="btn btn-brand" href="{{ url_for('recipe_new') }}">Добавить рецепт</a>
+    </section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<section class="error-page fade-in">
+    <div class="panel error-card">
+        <div class="error-emoji">⚠</div>
+        <h1 class="h3">{{ title }}</h1>
+        <p class="text-secondary mb-3">{{ message }}</p>
+        <a href="{{ url_for('index') }}" class="btn btn-brand">На главную</a>
+    </div>
+</section>
+{% endblock %}

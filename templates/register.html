@@ -1,21 +1,40 @@
 {% extends "base.html" %}
 
+{% block title %}Регистрация{% endblock %}
+
 {% block content %}
-<section class="register-wrap">
-    <h2>Register Form</h2>
-    <form action="" method="post">
-        {{ form.hidden_tag() }}
-        <p>{{ form.email.label }}<br>{{ form.email(class="form-input") }}</p>
-        <p>{{ form.password.label }}<br>{{ form.password(class="form-input") }}</p>
-        <p>{{ form.password_again.label }}<br>{{ form.password_again(class="form-input") }}</p>
-        <p>{{ form.surname.label }}<br>{{ form.surname(class="form-input") }}</p>
-        <p>{{ form.name.label }}<br>{{ form.name(class="form-input") }}</p>
-        <p>{{ form.age.label }}<br>{{ form.age(class="form-input") }}</p>
-        <p>{{ form.position.label }}<br>{{ form.position(class="form-input") }}</p>
-        <p>{{ form.speciality.label }}<br>{{ form.speciality(class="form-input") }}</p>
-        <p>{{ form.address.label }}<br>{{ form.address(class="form-input") }}</p>
-        <p>{{ form.submit(class="submit-btn") }}</p>
-        {% if message %}<div class="error-text">{{ message }}</div>{% endif %}
-    </form>
+<section class="auth-layout fade-in">
+    <div class="panel auth-card">
+        <div class="auth-head">
+            <h1>Создай аккаунт</h1>
+            <p>После регистрации можно публиковать свои рецепты, добавлять фото и получать оценки от других пользователей.</p>
+        </div>
+
+        <form method="post" novalidate>
+            {{ form.hidden_tag() }}
+            <div class="mb-3">
+                {{ form.name.label(class="form-label") }}
+                {{ form.name(class="form-control", placeholder="Твоё имя") }}
+                {% for error in form.name.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+            </div>
+            <div class="mb-3">
+                {{ form.email.label(class="form-label") }}
+                {{ form.email(class="form-control", type="email", placeholder="you@example.com") }}
+                {% for error in form.email.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+            </div>
+            <div class="mb-3">
+                {{ form.password.label(class="form-label") }}
+                {{ form.password(class="form-control", type="password", placeholder="Минимум 6 символов") }}
+                {% for error in form.password.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+            </div>
+            <div class="mb-3">
+                {{ form.password_again.label(class="form-label") }}
+                {{ form.password_again(class="form-control", type="password", placeholder="Повтори пароль") }}
+                {% for error in form.password_again.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+            </div>
+            <div class="d-grid">{{ form.submit(class="btn btn-brand") }}</div>
+            <div class="form-note mt-3">Уже зарегистрирован? <a href="{{ url_for('login') }}">Войти</a>.</div>
+        </form>
+    </div>
 </section>
 {% endblock %}

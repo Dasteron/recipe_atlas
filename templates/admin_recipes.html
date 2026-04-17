@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Модерация рецептов{% endblock %}
+
+{% block content %}
+<section class="panel p-3 fade-in">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <h1 class="h4 mb-0">Модерация рецептов</h1>
+        <a class="btn btn-soft btn-sm" href="{{ url_for('admin_dashboard') }}">Назад в админку</a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle admin-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Название</th>
+                    <th>Автор</th>
+                    <th>Время</th>
+                    <th>Оценка</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for recipe in recipes %}
+                    <tr>
+                        <td>{{ recipe.id }}</td>
+                        <td><a href="{{ url_for('recipe_detail', recipe_id=recipe.id) }}">{{ recipe.title }}</a></td>
+                        <td>{{ recipe.author.name }}</td>
+                        <td>{{ cook_time_text(recipe) }}</td>
+                        <td>{{ recipe.average_rating }}</td>
+                        <td>
+                            <form method="post" action="{{ url_for('admin_recipe_delete', recipe_id=recipe.id) }}" onsubmit="return confirm('Удалить рецепт?')">
+                                <button class="btn btn-danger-soft btn-sm" type="submit">Удалить</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

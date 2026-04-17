@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Админка{% endblock %}
+
+{% block content %}
+<section class="panel profile-head fade-in">
+    <h1 class="h3 mb-1">Панель администратора</h1>
+    <p class="mb-0 text-secondary">Управление пользователями и модерация контента.</p>
+</section>
+
+<section class="admin-stats mt-3 fade-in">
+    <div class="panel admin-stat-card"><div class="stat-num">{{ users_count }}</div><div class="stat-label">Пользователей</div></div>
+    <div class="panel admin-stat-card"><div class="stat-num">{{ recipes_count }}</div><div class="stat-label">Рецептов</div></div>
+    <div class="panel admin-stat-card"><div class="stat-num">{{ ratings_count }}</div><div class="stat-label">Оценок</div></div>
+    <div class="panel admin-stat-card"><div class="stat-num">{{ favorites_count }}</div><div class="stat-label">Добавлений в избранное</div></div>
+</section>
+
+<section class="panel mt-3 p-3 fade-in">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <h2 class="h5 mb-0">Быстрые действия</h2>
+        <div class="d-flex gap-2">
+            <a class="btn btn-soft btn-sm" href="{{ url_for('admin_users') }}">Пользователи</a>
+            <a class="btn btn-soft btn-sm" href="{{ url_for('admin_recipes') }}">Рецепты</a>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle admin-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Название</th>
+                    <th>Автор</th>
+                    <th>Время</th>
+                    <th>Дата</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for recipe in recent_recipes %}
+                    <tr>
+                        <td>{{ recipe.id }}</td>
+                        <td><a href="{{ url_for('recipe_detail', recipe_id=recipe.id) }}">{{ recipe.title }}</a></td>
+                        <td>{{ recipe.author.name }}</td>
+                        <td>{{ cook_time_text(recipe) }}</td>
+                        <td>{{ recipe.created_at.strftime('%d.%m.%Y') }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}
